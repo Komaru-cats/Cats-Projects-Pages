@@ -17,9 +17,11 @@ body {
   flex-direction: column;
 }
 
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: var(--glass-border) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--glass-border) transparent;
+  }
 }
 
 .custom-scrollbar::-webkit-scrollbar {
@@ -34,6 +36,8 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background: var(--glass-border);
   border-radius: 4px;
+  min-height: 48px;
+  min-width: 48px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {

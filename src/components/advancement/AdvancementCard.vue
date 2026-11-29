@@ -1,30 +1,22 @@
 <script setup lang="ts">
-import type {
-  AdvancementItem,
-  ParentAdvancementItem,
-} from '../../domain/advancement/models';
+import type { AdvancementCardData } from '../../domain/advancement/types';
 import BaseBadge from '../ui/BaseBadge.vue';
 import AdvancementFrameIcon from './AdvancementFrameIcon.vue';
 
 const props = withDefaults(
-  defineProps<{
-    item: AdvancementItem | ParentAdvancementItem;
-    clickable?: boolean;
-  }>(),
-  {
-    clickable: false,
-  }
+    defineProps<{
+      item: AdvancementCardData;
+      clickable?: boolean;
+    }>(),
+    {
+      clickable: false,
+    }
 );
 
 const emit = defineEmits<{
   (e: 'select'): void;
 }>();
 
-/**
- * Emits the select event when the card is interactive and clicked by the user.
- *
- * @returns {void}
- */
 function handleClick(): void {
   if (props.clickable) {
     emit('select');

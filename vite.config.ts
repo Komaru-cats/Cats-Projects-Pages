@@ -6,12 +6,12 @@ import path from 'node:path';
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), versionManifestPlugin()],
+  plugins: [vue(), versionManifestPlugin(), minifyDistDataJsonPlugin()],
   build: {
     target: 'esnext',
-    cssMinify: 'esbuild'
-  }
-})
+    cssMinify: 'esbuild',
+  },
+});
 
 /**
  * Compares two semantic version strings in descending order (newest first).
@@ -94,6 +94,59 @@ function versionManifestPlugin(): Plugin {
           generateManifest();
         }
       });
+    },
+  };
+}
+
+/**
+ * Vite plugin that minifies all JSON files under `<outDir>/data` during production builds,
+ * leaving source files in `public/data` formatted and untouched.
+ *
+ * @returns {Plugin} Configured build-only Vite plugin instance.
+ * @throws {Error} When a JSON file in `<outDir>/data` cannot be parsed.
+ * @example
+ * plugins: [vue(), versionManifestPlugin(), minifyDistDataJsonPlugin()]
+ */
+function minifyDistDataJsonPlugin(): Plugin {
+  let distDataDir = '';
+
+  const collectJsonFiles = (dir: string): string[] => {
+    const files: string[] = [];
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        files.push(...collectJsonFiles(fullPath));
+      } else if (entry.isFile() && entry.name.endsWith('.json')) {
+        files.push(fullPath);
+      }
+    }
+
+    return files;
+  };
+
+  return {
+    name: 'vite-plugin-minify-dist-data-json',
+    apply: 'build',
+    configResolved(config) {
+      distDataDir = path.resolve(config.root, config.build.outDir, 'data');
+    },
+    closeBundle() {
+      if (!distDataDir || !fs.existsSync(distDataDir)) return;
+
+      const jsonFiles = collectJsonFiles(distDataDir);
+      for (const filePath of jsonFiles) {
+        const raw = fs.readFileSync(filePath, 'utf-8').replace(/^\uFEFF/, '');
+        try {
+          const minified = JSON.stringify(JSON.parse(raw));
+          fs.writeFileSync(filePath, minified, 'utf-8');
+        } catch (error) {
+          throw new Error(`Failed to minify JSON file: ${filePath}`, {
+            cause: error,
+          });
+        }
+      }
     },
   };
 }
