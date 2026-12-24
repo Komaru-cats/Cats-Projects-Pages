@@ -20,10 +20,10 @@
     "@vitejs/plugin-vue": "^6.0.8",
     "@vue/tsconfig": "^0.9.1",
     "esbuild": "^0.28.2",
-    "minecraft-textures": "^26.3.0",
+    "minecraft-textures": "^26.4.0",
     "skia-canvas": "^3.0.8",
     "typescript": "~6.0.2",
-    "vite": "^8.3.0",
+    "vite": "8.3.7",
     "vue-tsc": "^3.3.11"
   }
 }
